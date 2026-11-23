@@ -1,0 +1,22 @@
+Three.js 0.134.0
+https://github.com/mrdoob/three.js
+MIT. See llai-assets/vendor/three-LICENSE.txt.
+
+Vanta.js 0.5.24 (WAVES)
+https://github.com/tengbao/vanta
+MIT. See llai-assets/vendor/vanta-LICENSE.txt.
+
+LobeHub Icons static SVG 1.102.0
+https://github.com/lobehub/lobe-icons
+MIT. See llai-assets/models/LICENSE.txt.
+Model names and logos are trademarks of their respective owners.
+
+Lucide static 0.468.0
+Palette icon from lucide-vue-next 0.536.0.
+https://github.com/lucide-icons/lucide
+ISC, with Feather-derived portions under MIT.
+See llai-assets/icons/LICENSE.txt.
+
+The llai logo is supplied by the site owner.
+Homepage layout and motion reference: https://llm7.io/
+The HTML, CSS and interaction code in this folder are independently authored.

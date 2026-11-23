@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="mist-indigo">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>来啦 API 接入指南 | OpenAI 兼容接口、Claude Code 与 Codex</title>
+    <meta
+      name="description"
+      content="来啦 API 快速接入指南：配置 llai.pro Base URL、API Key 和模型 ID，使用 Python、JavaScript 发送流式请求，并了解 Claude Code、Codex 的协议选择和常见错误排查。"
+    />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://llai.pro/start.html" />
+    <link rel="icon" href="./llai-assets/logo.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#fafafd" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="来啦 API 接入指南" />
+    <meta
+      property="og:description"
+      content="从第一条请求开始，连接你的应用与多家 AI 模型。"
+    />
+    <meta property="og:url" content="https://llai.pro/start.html" />
+    <meta
+      property="og:image"
+      content="https://llai.pro/llai-assets/og-cover.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="./llai-assets/config.js"></script>
+    <link rel="stylesheet" href="./llai-assets/home.css" />
+    <link rel="stylesheet" href="./llai-assets/themes.css" />
+    <script src="./llai-assets/home.js" defer></script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": "来啦 API 接入指南",
+        "description": "配置 Base URL、API Key 和模型 ID，使用 OpenAI 兼容接口接入来啦 API。",
+        "inLanguage": "zh-CN",
+        "url": "https://llai.pro/start.html",
+        "author": {
+          "@type": "Organization",
+          "name": "来啦 API",
+          "url": "https://llai.pro/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "来啦 API",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://llai.pro/llai-assets/og-cover.png"
+          }
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+    <header class="nav-shell" id="nav-shell">
+      <nav class="navigation" aria-label="主导航">
+        <a class="brand" href="./index.html" aria-label="来啦 API 首页"
+          ><img
+            src="./llai-assets/logo.svg"
+            width="36"
+            height="36"
+            alt=""
+          /><span>来啦<span class="brand-api">API</span></span></a
+        >
+        <div class="nav-links" id="nav-links">
+          <a href="./index.html#models">模型</a><a href="./index.html#integration">接入</a
+          ><a href="./index.html#workflow">工作流</a><a href="./index.html#faq">常见问题</a>
+          <a href="./start.html" aria-current="page"
+            >文档
+            <img
+              class="icon small"
+              src="./llai-assets/icons/arrow-up-right.svg"
+              alt=""
+          /></a>
+          <a
+            class="mobile-login"
+            href="https://llai.pro/login"
+            data-route="login"
+            >登录控制台</a
+          >
+        </div>
+        <div class="nav-actions">
+          <div class="theme-picker">
+            <button class="icon-button theme-toggle" type="button" aria-label="切换配色"
+              title="切换配色" aria-expanded="false" aria-controls="theme-options">
+              <img class="icon" src="./llai-assets/icons/palette.svg" alt="" />
+            </button>
+            <div class="theme-options" id="theme-options" role="group" aria-label="首页配色" hidden></div>
+          </div>
+          <a class="nav-login" href="https://llai.pro/login" data-route="login"
+            >登录</a
+          ><a
+            class="button small primary"
+            href="https://llai.pro/dashboard"
+            data-route="dashboard"
+            >控制台
+            <img
+              class="icon"
+              src="./llai-assets/icons/arrow-up-right.svg"
+              alt="" /></a
+          ><button
+            class="icon-button menu-toggle"
+            aria-label="打开导航"
+            aria-expanded="false"
+            aria-controls="nav-links"
+          >
+            <img class="icon" src="./llai-assets/icons/menu.svg" alt="" />
+          </button>
+        </div>
+      </nav>
+    </header>
+    <main class="doc-main shell" id="main">
+      <p class="eyebrow">LLAI / DEVELOPER GUIDE</p>
+      <h1>从第一条请求开始。</h1>
+      <p>
+        来啦 API（来啦 AI）提供统一的模型接入入口。对于支持 OpenAI Chat
+        Completions 协议的模型，可以沿用 OpenAI SDK，将 Base URL、API Key 和模型
+        ID 替换为来啦账户的配置。
+      </p>
+      <nav class="doc-nav" aria-label="本文目录">
+        <a href="#prepare">接入准备</a><a href="#first-request">第一条请求</a
+        ><a href="#coding">开发工具</a><a href="#errors">问题排查</a
+        ><a href="#billing">用量与费用</a>
+      </nav>
+      <section id="prepare">
+        <h2>接入前，准备三个值</h2>
+        <ol>
+          <li>
+            <strong>Base URL：</strong><code>https://llai.pro/v1</code>，用于
+            OpenAI 兼容 SDK。
+          </li>
+          <li>
+            <strong>API Key：</strong>登录<a
+              href="https://llai.pro/keys"
+              data-route="keys"
+              >密钥管理</a
+            >创建密钥。为不同应用使用独立密钥。
+          </li>
+          <li>
+            <strong>模型 ID：</strong>从账户可用模型中复制准确的
+            ID。首页展示的模型系列名不能直接当作请求参数。
+          </li>
+        </ol>
+        <p>
+          先查看<a href="https://llai.pro/model-pricing" data-route="pricing"
+            >模型价格目录</a
+          >，确认模型所属分组、支持能力和计费方式。GPT、Claude、Gemini、DeepSeek
+          等不同模型的参数兼容性可能不同。
+        </p>
+      </section>
+      <section id="first-request">
+        <h2>发送第一条流式请求</h2>
+        <p>
+          在服务端安装 Python SDK：<code>pip install openai</code
+          >。通过你的运行环境配置 <code>LLAI_API_KEY</code> 和
+          <code>LLAI_MODEL</code> 两个环境变量，然后运行：
+        </p>
+        <pre><code>from openai import OpenAI
+import os
+
+client = OpenAI(
+    api_key=os.environ["LLAI_API_KEY"],
+    base_url="https://llai.pro/v1",
+)
+
+stream = client.chat.completions.create(
+    model=os.environ["LLAI_MODEL"],
+    messages=[{"role": "user", "content": "你好，来啦！"}],
+    stream=True,
+)
+
+for chunk in stream:
+    if chunk.choices:
+        print(chunk.choices[0].delta.content or "", end="")</code></pre>
+        <p>
+          JavaScript、cURL 和 Go 示例可在<a href="./index.html#integration"
+            >首页代码区</a
+          >切换并复制。示例不包含真实密钥，也不会在浏览器中向模型发送请求。
+        </p>
+        <div class="doc-note">
+          <p>
+            不要将 API Key
+            放入浏览器脚本、前端构建变量或公开仓库。让你的服务端调用模型，再将业务结果返回前端。
+          </p>
+        </div>
+        <h3>不同能力，使用对应接口</h3>
+        <p>
+          文本对话使用所选模型支持的对话协议；图像、音频、Embedding 和 Responses
+          等能力有各自的接口和参数。OpenAI
+          兼容不等于所有模型支持所有端点，应先检查目标模型和账户权限，再逐步增加流式输出、工具调用或多模态输入。
+        </p>
+      </section>
+      <section id="coding">
+        <h2>接入 Claude Code 与 Codex</h2>
+        <p>
+          开发工具的协议与 SDK
+          示例可能不同。先确认账号分组允许使用对应工具和模型，再按工具文档配置。不要将
+          Chat Completions 示例直接当作所有工具的配置文件。
+        </p>
+        <h3>Claude Code</h3>
+        <p>
+          Claude Code 使用 Anthropic
+          协议。配置时关注服务地址、认证方式和模型权限，基础地址是否带
+          <code>/v1</code> 应遵循站点提供的 Anthropic
+          兼容配置，避免与客户端自动补全的路径重复。
+        </p>
+        <h3>Codex</h3>
+        <p>
+          Codex 需要选择正确的模型提供方、API 地址和协议，相关配置通常涉及
+          Responses
+          接口。模型名、接口权限与密钥分组应匹配。完成配置后先发起一个简短请求，确认认证和响应正常，再用于项目任务。
+        </p>
+        <a
+          class="button secondary"
+          href="https://guide.llai.pro"
+          data-route="guide"
+          >打开完整工具指南
+          <img
+            class="icon small"
+            src="./llai-assets/icons/arrow-up-right.svg"
+            alt=""
+        /></a>
+      </section>
+      <section id="errors">
+        <h2>常见错误怎么排查？</h2>
+        <ul>
+          <li>
+            <strong>401：</strong
+            >检查密钥是否有效、是否被撤销，以及认证头是否按目标协议传递。不要在日志里打印完整密钥。
+          </li>
+          <li>
+            <strong>403：</strong
+            >检查账户、密钥分组和目标模型权限。不同分组可用模型可能不同。
+          </li>
+          <li>
+            <strong>404：</strong>检查 Base URL 是否重复添加
+            <code>/v1</code>，以及当前端点和模型 ID 是否正确。
+          </li>
+          <li>
+            <strong>429：</strong
+            >检查额度或速率限制。按响应提示进行有限次数的退避重试，避免立即循环请求。
+          </li>
+          <li>
+            <strong>连接超时或上游错误：</strong>保存请求时间、模型 ID
+            和请求标识，结合控制台记录定位。设置合理超时，避免重复发送可能已经成功的高成本任务。
+          </li>
+          <li>
+            <strong>流式响应没有逐步显示：</strong
+            >检查客户端是否逐块读取，以及自己的反向代理是否开启了响应缓冲。
+          </li>
+        </ul>
+      </section>
+      <section id="billing">
+        <h2>核对用量与费用</h2>
+        <p>
+          文本模型通常按输入、输出、缓存等维度计费；图像或其他能力可能采用不同单位。实际费用由模型、分组和当前规则决定，不能仅用输入文字长度估算。
+        </p>
+        <p>
+          调用前查看价格，调用后在控制台核对请求记录与 Token
+          用量。首页介绍模型生态，不承诺固定的模型数量、价格、延迟或服务可用率。
+        </p>
+        <a
+          class="button primary"
+          href="https://llai.pro/dashboard"
+          data-route="dashboard"
+          >进入控制台
+          <img class="icon" src="./llai-assets/icons/arrow-right.svg" alt=""
+        /></a>
+      </section>
+    </main>
+    <footer class="footer shell">
+      <div class="footer-bottom">
+        <a href="./index.html">来啦 API · 来啦 AI</a
+        ><span>llai.pro · 模型可用性与价格以控制台为准</span>
+      </div>
+      <div class="footer-wordmark" aria-hidden="true">
+        llai.pro<span>来啦。</span>
+      </div>
+    </footer>
+    <button class="back-top icon-button" aria-label="返回顶部" hidden>
+      <img class="icon" src="./llai-assets/icons/arrow-up.svg" alt="" />
+    </button>
+    <div class="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>

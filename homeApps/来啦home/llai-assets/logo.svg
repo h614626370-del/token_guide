@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 732 732" fill="none">
+  <defs>
+    <linearGradient id="frame" x1="74" y1="64" x2="665" y2="685" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A8F0C8"/>
+      <stop offset=".42" stop-color="#56DAD1"/>
+      <stop offset=".7" stop-color="#8D70E8"/>
+      <stop offset="1" stop-color="#B05DE0"/>
+    </linearGradient>
+    <linearGradient id="left-mark" x1="148" y1="376" x2="329" y2="564" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#5BDDD1"/>
+      <stop offset="1" stop-color="#66BDEB"/>
+    </linearGradient>
+    <linearGradient id="center-mark" x1="350" y1="282" x2="423" y2="398" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#68C9E9"/>
+      <stop offset="1" stop-color="#9A79E8"/>
+    </linearGradient>
+    <linearGradient id="right-mark" x1="406" y1="150" x2="566" y2="395" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A65BE2"/>
+      <stop offset="1" stop-color="#8A71E8"/>
+    </linearGradient>
+    <linearGradient id="wordmark" x1="296" y1="449" x2="512" y2="588" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4C91DB"/>
+      <stop offset="1" stop-color="#526FE0"/>
+    </linearGradient>
+    <filter id="frame-shadow" x="-0.04" y="-0.04" width="1.08" height="1.08" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#283C63" flood-opacity=".28"/>
+    </filter>
+  </defs>
+
+  <rect x="26.5" y="26.5" width="679" height="679" rx="128" stroke="url(#frame)" stroke-width="43" filter="url(#frame-shadow)"/>
+
+  <path d="M145 569c-2-72 51-147 164-200 10-5 20 3 19 14-1 12-8 21-20 27-89 43-139 96-156 158-2 8-7 8-7 1Z" fill="url(#left-mark)"/>
+  <path d="M354 401c-4 3-8 0-8-5v-49c0-6 2-10 7-14 21-20 37-39 50-58 8-12 24-4 21 10-8 42-37 83-70 116Z" fill="url(#center-mark)"/>
+  <path d="M410 399c-11 5-18-8-9-17 55-58 96-130 123-219 8-27 51-20 46 9-18 91-74 178-160 227Z" fill="url(#right-mark)"/>
+
+  <g fill="url(#wordmark)">
+    <rect x="294" y="442" width="34" height="147" rx="12"/>
+    <rect x="342" y="442" width="34" height="147" rx="12"/>
+    <path fill-rule="evenodd" d="M430 488c-16 0-29 6-37 16-4 5-3 12 2 16 5 4 12 3 16-2 4-5 10-8 18-8 12 0 18 6 18 18v5l-24 3c-26 3-40 15-40 33 0 18 14 30 35 30 13 0 24-5 31-14v4c0 6 4 10 10 10h4c6 0 10-4 10-10v-60c0-28-15-41-43-41Zm17 67c-5 8-13 13-23 13-9 0-14-4-14-11 0-7 6-11 18-13l19-3v14Z"/>
+    <rect x="489" y="488" width="25" height="101" rx="10"/>
+    <circle cx="501.5" cy="461.5" r="12.5"/>
+  </g>
+</svg>

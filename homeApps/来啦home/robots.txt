@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /auth/
+Disallow: /admin/
+Disallow: /dashboard
+Disallow: /keys
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://llai.pro/sitemap.xml
