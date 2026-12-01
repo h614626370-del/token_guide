@@ -162,12 +162,14 @@ async function fetchLiveSource(client) {
     .filter(Boolean)
   if (typeof client.listGroupModelsListCandidates === 'function') {
     for (const group of normalizedGroups) {
-      if (group.model_names.length || !subscriptionByGroup.has(group.id)) continue
+      const allowlist = group.source.model_allowlist || group.source.models_list_config
+      if (allowlist?.enabled === true) continue
       try {
         const candidates = await client.listGroupModelsListCandidates(group.id, group.platform)
-        group.model_names = normalizeModelNames(candidates)
+        const names = normalizeModelNames(candidates).filter(name => !name.includes('*'))
+        if (names.length) group.model_names = names
       } catch {
-        // The group pricing entries below remain the fallback source of model ids.
+        // Retain saved names when older upstreams do not expose candidates.
       }
     }
   }
@@ -213,8 +215,8 @@ function normalizePublicGroup(group) {
   // sub2api exposes enabled group allowlists as `model_allowlist.models`.
   // Keep the legacy models_list_config shape for older upstream versions.
   const modelNames = normalizeModelNames(
-    group.models_list_config?.models
-      || group.model_allowlist?.models,
+    group.model_allowlist?.models
+      || group.models_list_config?.models,
   )
   return {
     id: String(group.id),

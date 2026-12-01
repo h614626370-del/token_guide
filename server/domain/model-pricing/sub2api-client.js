@@ -27,7 +27,15 @@ export function createModelPricingSub2apiClient(config, logger) {
     listGroups: () => request('/admin/groups/all'),
     listSubscriptionPlans: () => request('/admin/payment/plans'),
     async listGroupModelsListCandidates(groupId, platform) {
-      const result = await request(`/admin/groups/${encodeURIComponent(String(groupId))}/models-list-candidates`, { platform })
+      const groupPath = `/admin/groups/${encodeURIComponent(String(groupId))}`
+      let result
+      try {
+        result = await request(`${groupPath}/model-allowlist-candidates`, { platform })
+      } catch (error) {
+        // Older sub2api releases use the previous route; unknown routes can return the HTML app.
+        if (!(error instanceof SyntaxError) && !/^sub2api (404|405):/.test(error.message)) throw error
+        result = await request(`${groupPath}/models-list-candidates`, { platform })
+      }
       return Array.isArray(result?.models) ? result.models : Array.isArray(result) ? result : []
     },
     async listChannels() {

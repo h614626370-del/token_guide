@@ -2,6 +2,7 @@ import Database from 'better-sqlite3'
 import { describe, expect, it, vi } from 'vitest'
 import { migrations } from '../server/db/migrations.js'
 import { createModelPricingService, inferModelVendor } from '../server/domain/model-pricing/service.js'
+import { createModelPricingSub2apiClient } from '../server/domain/model-pricing/sub2api-client.js'
 
 function createDatabase() {
   const db = new Database(':memory:')
@@ -134,6 +135,49 @@ describe('group model pricing', () => {
 
     expect(catalog.summary).toEqual({ vendors: 1, groups: 1, models: 1 })
     expect(catalog.vendors[0]?.groups[0]?.models[0]?.model_name).toBe('gpt-5.6')
+    db.close()
+  })
+
+  it.each(['model_allowlist', 'models_list_config'])('refreshes disabled %s from current group candidates', async (field) => {
+    const db = createDatabase()
+    const client = {
+      ...createClient(),
+      listGroups: async () => [{ id: 6, name: 'GPT', platform: 'openai', status: 'active', [field]: { enabled: false, models: ['gpt-5.6'] } }],
+      listGroupModelsListCandidates: vi.fn(async () => ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-*']),
+    }
+    const service = createModelPricingService({ db, config, logger: null, clientFactory: () => client })
+    const catalog = await service.getCatalog({ refresh: true })
+    expect(catalog.vendors[0]?.groups[0]?.models.map(model => model.model_name)).toEqual(['gpt-6.2-astra', 'gpt-6.2-sol'])
+    expect(client.listGroupModelsListCandidates).toHaveBeenCalledWith('6', 'openai')
+    db.close()
+  })
+
+  it.each([{ models: ['gpt-5.6'] }, { models: [] }])('does not expand an enabled allowlist: $models', async ({ models }) => {
+    const db = createDatabase()
+    const client = {
+      ...createClient(),
+      listGroups: async () => [{ id: 6, name: 'GPT', platform: 'openai', status: 'active', model_allowlist: { enabled: true, models } }],
+      listGroupModelsListCandidates: vi.fn(async () => ['gpt-6.2-sol']),
+    }
+    const service = createModelPricingService({ db, config, logger: null, clientFactory: () => client })
+    const catalog = await service.getCatalog({ refresh: true })
+    expect(catalog.vendors.flatMap(vendor => vendor.groups.flatMap(group => group.models.map(model => model.model_name)))).toEqual(models)
+    expect(client.listGroupModelsListCandidates).not.toHaveBeenCalled()
+    db.close()
+  })
+
+  it.each(['unavailable', 'empty'])('keeps saved names when candidates are %s', async (result) => {
+    const db = createDatabase()
+    const client = {
+      ...createClient(),
+      listGroupModelsListCandidates: async () => {
+        if (result === 'unavailable') throw new Error('unsupported route')
+        return []
+      },
+    }
+    const service = createModelPricingService({ db, config, logger: null, clientFactory: () => client })
+    const catalog = await service.getCatalog({ refresh: true })
+    expect(catalog.summary).toEqual({ vendors: 2, groups: 2, models: 2 })
     db.close()
   })
 
@@ -607,5 +651,31 @@ describe('group model pricing', () => {
     expect(model).toMatchObject({ override_enabled: false, multiplier_source: 'source', base_price_source: 'channel' })
     expect(disconnectedFactory).not.toHaveBeenCalled()
     db.close()
+  })
+})
+
+describe('group model candidates client', () => {
+  it.each(['current', 'legacy', 'legacy-html'])('supports the %s candidate endpoint', async (version) => {
+    const request = vi.fn(async (url: URL) => {
+      if (url.pathname.endsWith('/model-allowlist-candidates') && version !== 'current') {
+        return version === 'legacy-html'
+          ? new Response('<html></html>')
+          : new Response(JSON.stringify({ message: 'not found' }), { status: 404 })
+      }
+      return new Response(JSON.stringify({ code: 0, data: { models: ['gpt-6.2-sol'] } }))
+    })
+    const previousFetch = globalThis.fetch
+    globalThis.fetch = request as typeof fetch
+    try {
+      const client = createModelPricingSub2apiClient(config, null)
+      expect(await client.listGroupModelsListCandidates(6, 'openai')).toEqual(['gpt-6.2-sol'])
+      const urls = request.mock.calls.map(([url]) => url)
+      expect(urls[0]?.pathname).toBe('/api/v1/admin/groups/6/model-allowlist-candidates')
+      expect(urls[0]?.searchParams.get('platform')).toBe('openai')
+      expect(urls).toHaveLength(version === 'current' ? 1 : 2)
+      if (version !== 'current') expect(urls[1]?.pathname).toBe('/api/v1/admin/groups/6/models-list-candidates')
+    } finally {
+      globalThis.fetch = previousFetch
+    }
   })
 })
