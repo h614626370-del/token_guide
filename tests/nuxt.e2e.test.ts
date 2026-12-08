@@ -30,7 +30,12 @@ const upstream = createServer(async (request, response) => {
   }
   upstreamRequests.push({ path: requestUrl.pathname, authorization, body: requestBody })
   response.setHeader('content-type', 'application/json')
-  if (requestUrl.pathname === '/api/v1/tutorials' && !authorization && !request.headers.cookie && !request.headers['x-api-key']) {
+  if (requestUrl.pathname === '/api/v1/tutorials' && !authorization) {
+    response.statusCode = 401
+    response.end(JSON.stringify({ code: 'UNAUTHORIZED', message: 'Authorization header is required' }))
+    return
+  }
+  if (requestUrl.pathname === '/api/v1/public/tutorials' && !authorization && !request.headers.cookie && !request.headers['x-api-key']) {
     tutorialRequests.push(requestUrl.searchParams)
     const page = Number(requestUrl.searchParams.get('page'))
     if (page === failTutorialPage) {

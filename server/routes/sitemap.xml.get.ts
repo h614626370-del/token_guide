@@ -63,7 +63,7 @@ type TutorialPage = {
 }
 
 async function listTutorialPaths(origin: string, timeoutMs: number) {
-  const endpoint = new URL('/api/v1/tutorials', origin)
+  const endpoint = new URL('/api/v1/public/tutorials', origin)
   endpoint.search = new URLSearchParams({ search: '', page: '1', page_size: '20', timezone: 'Asia/Shanghai' }).toString()
   const paths = new Set<string>()
 
