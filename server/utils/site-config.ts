@@ -63,6 +63,12 @@ export function getPublicSiteConfig(event?: H3Event): PublicSiteConfig {
   return toPublic(settings, siteUrl)
 }
 
+export function getConfiguredMainSiteOrigin() {
+  const { main_site_url } = createSiteSettingsRepository(useGuideDatabase()).listOverrides()
+  const parsed = siteSettingsSchema.shape.main_site_url.safeParse(main_site_url)
+  return parsed.success ? new URL(parsed.data).origin : ''
+}
+
 export function updatePublicSiteConfig(input: SiteSettingsInput, event?: H3Event): PublicSiteConfig {
   const settings = siteSettingsSchema.parse(input)
   createSiteSettingsRepository(useGuideDatabase()).update(settings)

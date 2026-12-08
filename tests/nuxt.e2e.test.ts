@@ -15,6 +15,8 @@ const jwt = `e30.${Buffer.from(JSON.stringify({ exp: 4_102_444_800 })).toString(
 const savedApiKey = 'sk-saved-1234567890'
 const savedClaudeApiKey = 'sk-ant-saved-1234567890'
 const upstreamRequests: Array<{ path: string, authorization: string, body: any }> = []
+const tutorialRequests: URLSearchParams[] = []
+let failTutorialPage = 0
 
 const upstream = createServer(async (request, response) => {
   const requestUrl = new URL(request.url || '/', 'http://127.0.0.1')
@@ -28,6 +30,25 @@ const upstream = createServer(async (request, response) => {
   }
   upstreamRequests.push({ path: requestUrl.pathname, authorization, body: requestBody })
   response.setHeader('content-type', 'application/json')
+  if (requestUrl.pathname === '/api/v1/tutorials' && !authorization && !request.headers.cookie && !request.headers['x-api-key']) {
+    tutorialRequests.push(requestUrl.searchParams)
+    const page = Number(requestUrl.searchParams.get('page'))
+    if (page === failTutorialPage) {
+      response.statusCode = 503
+      response.end(JSON.stringify({ code: 503 }))
+      return
+    }
+    const items = Array.from({ length: 56 }, (_, index) => ({
+      id: index + 1,
+      visibility: index === 53 ? 'private' : 'public',
+      published: index !== 54,
+    }))
+    response.end(JSON.stringify({
+      code: 0,
+      data: { items: items.slice((page - 1) * 20, page * 20), page, page_size: 20, total: items.length, pages: 3 },
+    }))
+    return
+  }
   if (requestUrl.pathname === '/v1/usage' && authorization === 'Bearer sk-upstream-integration-only') {
     response.end(JSON.stringify({ mode: 'unrestricted', remaining: 7.5, balance: 7.5, unit: 'USD' }))
     return
@@ -566,7 +587,10 @@ describe('Nuxt application routes', () => {
 
     const guideSitemap = await fetch('/sitemap.xml')
     expect(guideSitemap.headers.get('content-type')).toContain('application/xml')
-    expect(await guideSitemap.text()).toContain('/integration</loc>')
+    const guideXml = await guideSitemap.text()
+    expect(guideXml).toContain('/integration</loc>')
+    expect(guideXml).not.toContain('/tutorials/')
+    expect(tutorialRequests).toHaveLength(0)
 
     const mainHeaders = {
       'x-forwarded-host': new URL(upstreamOrigin).host,
@@ -578,6 +602,26 @@ describe('Nuxt application routes', () => {
     const mainXml = await mainSitemap.text()
     expect(mainXml).toContain(`<loc>${upstreamOrigin}/</loc>`)
     expect(mainXml).not.toContain('/integration</loc>')
+    const tutorialIds = [...mainXml.matchAll(/<loc>[^<]+\/tutorials\/(\d+)<\/loc>/g)].map(match => Number(match[1]))
+    expect(tutorialIds).toEqual([...Array.from({ length: 53 }, (_, index) => index + 1), 56])
+    expect(tutorialRequests.map(params => Object.fromEntries(params))).toEqual(
+      ['1', '2', '3'].map(page => ({ search: '', page, page_size: '20', timezone: 'Asia/Shanghai' })),
+    )
+  })
+
+  it('serves the main sitemap without incomplete tutorial data when a page fails', async () => {
+    failTutorialPage = 2
+    try {
+      const response = await fetch('/sitemap.xml', {
+        headers: { 'x-forwarded-host': new URL(upstreamOrigin).host, 'x-forwarded-proto': 'http' },
+      })
+      expect(response.status).toBe(200)
+      const xml = await response.text()
+      expect(xml).toContain(`<loc>${upstreamOrigin}/</loc>`)
+      expect(xml).not.toContain('/tutorials/')
+    } finally {
+      failTutorialPage = 0
+    }
   })
 
   it('sends the iframe and browser security policy without an X-Frame-Options conflict', async () => {
