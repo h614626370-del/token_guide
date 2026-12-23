@@ -22,7 +22,7 @@ window.LLAPI_HOME_CONFIG = {
   copyrightYear: 2026,
   notices: [
     {
-      enabled: true,
+      enabled: false,
       id: "2026-08-02-home-notice",
       publishedAt: "2026-08-02T09:00:00+08:00",
       badge: "最新公告",
